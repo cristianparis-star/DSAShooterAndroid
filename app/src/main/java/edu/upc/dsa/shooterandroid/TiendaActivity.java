@@ -23,7 +23,7 @@ import java.net.URL;
 
 public class TiendaActivity extends AppCompatActivity {
 
-    private final String servidor = "http://127.0.0.1:8080/dsaApp/";
+    private final String servidor = "https://dsa6.upc.edu/dsaApp/";
 
     private String jugadorId;
     private TextView textViewCatalogo;
@@ -43,6 +43,15 @@ public class TiendaActivity extends AppCompatActivity {
 
         // obtenemos el id del jugador registrado
         jugadorId = getIntent().getStringExtra("jugadorId");
+
+        Button buttonVolver = findViewById(R.id.buttonVolver);
+
+        buttonVolver.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
 
         buttonCatalogo.setOnClickListener(new View.OnClickListener() {
             @Override
