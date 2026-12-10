@@ -1,17 +1,12 @@
 package edu.upc.dsa.shooterandroid;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.Toast;
-import java.net.URL;
-import java.net.HttpURLConnection;
-import org.json.JSONObject;
-import java.io.OutputStream;
-import java.net.Proxy;
-import android.content.Intent;
-import java.util.Scanner;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -19,7 +14,21 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONObject;
+
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.Proxy;
+import java.net.URL;
+import java.util.Scanner;
+
 public class MainActivity extends AppCompatActivity {
+
+    private FrameLayout loadingOverlay;
+    private EditText editTextUsuario;
+    private EditText editTextPassword;
+    private Button buttonRegistrar;
+    private Button buttonLogin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,102 +36,109 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        EditText editTextUsuario = findViewById(R.id.editTextUsuario);
-        EditText editTextPassword = findViewById(R.id.editTextPassword);
-        Button buttonRegistrar = findViewById(R.id.buttonRegistrar);
-        Button buttonLogin = findViewById(R.id.buttonLogin);
+        editTextUsuario = findViewById(R.id.editTextUsuario);
+        editTextPassword = findViewById(R.id.editTextPassword);
+        buttonRegistrar = findViewById(R.id.buttonRegistrar);
+        buttonLogin = findViewById(R.id.buttonLogin);
+        loadingOverlay = findViewById(R.id.loadingOverlay);
+
         buttonRegistrar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
 
                 String usuario = editTextUsuario.getText().toString();
                 String password = editTextPassword.getText().toString();
+
                 if (usuario.trim().isEmpty() || password.isEmpty()) {
-                    Toast.makeText(MainActivity.this, "Rellena todos los campos", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this,
+                            "Rellena todos los campos", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                else{
-                    new Thread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                URL url = new URL("https://dsa6.upc.edu/dsaApp/auth/register");
 
+                setLoading(true);
 
-                                HttpURLConnection conexion =
-                                        (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
-                                conexion.setConnectTimeout(5000);
-                                conexion.setReadTimeout(5000);
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        HttpURLConnection conexion = null;
+                        try {
+                            URL url = new URL("https://dsa6.upc.edu/dsaApp/auth/register");
 
-                                conexion.setRequestMethod("POST");
-                                conexion.setRequestProperty("Content-Type", "application/json");
-                                conexion.setDoOutput(true);
-                                JSONObject datos = new JSONObject();
+                            conexion = (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
+                            conexion.setConnectTimeout(5000);
+                            conexion.setReadTimeout(5000);
 
-                                datos.put("usuario", usuario);
-                                datos.put("password", password);
-                                OutputStream salida = conexion.getOutputStream();
-                                salida.write(datos.toString().getBytes("UTF-8"));
-                                salida.close();
-                                int codigo = conexion.getResponseCode();
-                                String id = null;
+                            conexion.setRequestMethod("POST");
+                            conexion.setRequestProperty("Content-Type", "application/json");
+                            conexion.setDoOutput(true);
 
-                                if (codigo == 201) {
-                                    Scanner lector = new Scanner(conexion.getInputStream(), "UTF-8");
-                                    lector.useDelimiter("\\A");
+                            JSONObject datos = new JSONObject();
+                            datos.put("usuario", usuario);
+                            datos.put("password", password);
 
-                                    String respuesta = lector.hasNext() ? lector.next() : "";
-                                    lector.close();
+                            OutputStream salida = conexion.getOutputStream();
+                            salida.write(datos.toString().getBytes("UTF-8"));
+                            salida.close();
 
-                                    id = new JSONObject(respuesta).getString("id");
-                                }
+                            int codigo = conexion.getResponseCode();
+                            String id = null;
 
-                                final String jugadorId = id;
+                            if (codigo == 201) {
+                                Scanner lector = new Scanner(conexion.getInputStream(), "UTF-8");
+                                lector.useDelimiter("\\A");
 
-                                runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
+                                String respuesta = lector.hasNext() ? lector.next() : "";
+                                lector.close();
 
-                                        if (codigo == 201) {
-
-                                            Toast.makeText(MainActivity.this,
-                                                    "Registro correcto", Toast.LENGTH_SHORT).show();
-
-                                            Intent intent = new Intent(
-                                                    MainActivity.this, MenuActivity.class);
-
-                                            intent.putExtra("jugadorId", jugadorId);
-
-                                            startActivity(intent);
-
-                                        } else {
-                                            Toast.makeText(MainActivity.this,
-                                                    "Error: " + codigo, Toast.LENGTH_SHORT).show();
-                                        }
-                                    }
-                                });
-
-                                conexion.disconnect();
-
+                                id = new JSONObject(respuesta).getString("id");
                             }
-                            catch (Exception e) {
-                                e.printStackTrace();
 
-                                runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
+                            final String jugadorId = id;
+
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    setLoading(false);
+
+                                    if (codigo == 201) {
                                         Toast.makeText(MainActivity.this,
-                                                "Error: " + e.getMessage(),
-                                                Toast.LENGTH_LONG).show();
+                                                "Registro correcto", Toast.LENGTH_SHORT).show();
+
+                                        Intent intent = new Intent(
+                                                MainActivity.this, MenuActivity.class);
+
+                                        intent.putExtra("jugadorId", jugadorId);
+                                        startActivity(intent);
+
+                                    } else {
+                                        Toast.makeText(MainActivity.this,
+                                                "Error: " + codigo, Toast.LENGTH_SHORT).show();
                                     }
-                                });
+                                }
+                            });
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    setLoading(false);
+                                    Toast.makeText(MainActivity.this,
+                                            "Error: " + e.getMessage(),
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
+                        } finally {
+                            if (conexion != null) {
+                                conexion.disconnect();
                             }
                         }
-                    }).start();
-                }
-
+                    }
+                }).start();
             }
         });
+
         buttonLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -135,91 +151,95 @@ public class MainActivity extends AppCompatActivity {
                             "Rellena todos los campos", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                else {
-                    new Thread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                URL url = new URL("https://dsa6.upc.edu/dsaApp/auth/login");
 
-                                HttpURLConnection conexion =
-                                        (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
+                setLoading(true);
 
-                                conexion.setConnectTimeout(5000);
-                                conexion.setReadTimeout(5000);
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        HttpURLConnection conexion = null;
+                        try {
+                            URL url = new URL("https://dsa6.upc.edu/dsaApp/auth/login");
 
-                                conexion.setRequestMethod("POST");
-                                conexion.setRequestProperty("Content-Type", "application/json");
-                                conexion.setDoOutput(true);
+                            conexion = (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
+                            conexion.setConnectTimeout(5000);
+                            conexion.setReadTimeout(5000);
 
-                                JSONObject datos = new JSONObject();
-                                datos.put("usuario", usuario);
-                                datos.put("password", password);
+                            conexion.setRequestMethod("POST");
+                            conexion.setRequestProperty("Content-Type", "application/json");
+                            conexion.setDoOutput(true);
 
-                                OutputStream salida = conexion.getOutputStream();
-                                salida.write(datos.toString().getBytes("UTF-8"));
-                                salida.close();
+                            JSONObject datos = new JSONObject();
+                            datos.put("usuario", usuario);
+                            datos.put("password", password);
 
-                                int codigo = conexion.getResponseCode();
-                                String id = null;
+                            OutputStream salida = conexion.getOutputStream();
+                            salida.write(datos.toString().getBytes("UTF-8"));
+                            salida.close();
 
-                                if (codigo == 200) {
-                                    Scanner lector = new Scanner(conexion.getInputStream(), "UTF-8");
-                                    lector.useDelimiter("\\A");
+                            int codigo = conexion.getResponseCode();
+                            String id = null;
 
-                                    String respuesta = lector.hasNext() ? lector.next() : "";
-                                    lector.close();
+                            if (codigo == 200) {
+                                Scanner lector = new Scanner(conexion.getInputStream(), "UTF-8");
+                                lector.useDelimiter("\\A");
 
-                                    id = new JSONObject(respuesta).getString("id");
-                                }
+                                String respuesta = lector.hasNext() ? lector.next() : "";
+                                lector.close();
 
-                                final String jugadorId = id;
+                                id = new JSONObject(respuesta).getString("id");
+                            }
 
-                                runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
+                            final String jugadorId = id;
 
-                                        if (codigo == 200) {
-                                            Toast.makeText(MainActivity.this,
-                                                    "Inicio de sesión correcto",
-                                                    Toast.LENGTH_SHORT).show();
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    setLoading(false);
 
-                                            Intent intent = new Intent(
-                                                    MainActivity.this, MenuActivity.class);
-
-                                            intent.putExtra("jugadorId", jugadorId);
-                                            startActivity(intent);
-
-                                        } else if (codigo == 401) {
-                                            Toast.makeText(MainActivity.this,
-                                                    "Usuario o contraseña incorrectos",
-                                                    Toast.LENGTH_SHORT).show();
-
-                                        } else {
-                                            Toast.makeText(MainActivity.this,
-                                                    "Error: " + codigo,
-                                                    Toast.LENGTH_SHORT).show();
-                                        }
-                                    }
-                                });
-
-                                conexion.disconnect();
-
-                            } catch (Exception e) {
-                                e.printStackTrace();
-
-                                runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
+                                    if (codigo == 200) {
                                         Toast.makeText(MainActivity.this,
-                                                "Error: " + e.getMessage(),
-                                                Toast.LENGTH_LONG).show();
+                                                "Inicio de sesión correcto",
+                                                Toast.LENGTH_SHORT).show();
+
+                                        Intent intent = new Intent(
+                                                MainActivity.this, MenuActivity.class);
+
+                                        intent.putExtra("jugadorId", jugadorId);
+                                        startActivity(intent);
+
+                                    } else if (codigo == 401) {
+                                        Toast.makeText(MainActivity.this,
+                                                "Usuario o contraseña incorrectos",
+                                                Toast.LENGTH_SHORT).show();
+
+                                    } else {
+                                        Toast.makeText(MainActivity.this,
+                                                "Error: " + codigo,
+                                                Toast.LENGTH_SHORT).show();
                                     }
-                                });
+                                }
+                            });
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    setLoading(false);
+                                    Toast.makeText(MainActivity.this,
+                                            "Error: " + e.getMessage(),
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
+                        } finally {
+                            if (conexion != null) {
+                                conexion.disconnect();
                             }
                         }
-                    }).start();
-                }
+                    }
+                }).start();
             }
         });
 
@@ -228,5 +248,13 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void setLoading(boolean cargando) {
+        loadingOverlay.setVisibility(cargando ? View.VISIBLE : View.GONE);
+        buttonRegistrar.setEnabled(!cargando);
+        buttonLogin.setEnabled(!cargando);
+        editTextUsuario.setEnabled(!cargando);
+        editTextPassword.setEnabled(!cargando);
     }
 }

@@ -1,10 +1,10 @@
-
 package edu.upc.dsa.shooterandroid;
 
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -28,23 +28,28 @@ public class TiendaActivity extends AppCompatActivity {
     private String jugadorId;
     private TextView textViewCatalogo;
     private TextView textViewResultado;
+    private FrameLayout loadingOverlay;
+    private Button buttonCatalogo;
+    private Button buttonComprar;
+    private Button buttonVolver;
+    private EditText editTextProducto;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tienda);
 
-        Button buttonCatalogo = findViewById(R.id.buttonCatalogo);
-        Button buttonComprar = findViewById(R.id.buttonComprar);
-        EditText editTextProducto = findViewById(R.id.editTextProducto);
+        buttonCatalogo = findViewById(R.id.buttonCatalogo);
+        buttonComprar = findViewById(R.id.buttonComprar);
+        buttonVolver = findViewById(R.id.buttonVolver);
+        editTextProducto = findViewById(R.id.editTextProducto);
+        loadingOverlay = findViewById(R.id.loadingOverlay);
 
         textViewCatalogo = findViewById(R.id.textViewCatalogo);
         textViewResultado = findViewById(R.id.textViewResultado);
 
         // obtenemos el id del jugador registrado
         jugadorId = getIntent().getStringExtra("jugadorId");
-
-        Button buttonVolver = findViewById(R.id.buttonVolver);
 
         buttonVolver.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -87,6 +92,7 @@ public class TiendaActivity extends AppCompatActivity {
 
     // consulta los productos del servidor
     private void cargarCatalogo() {
+        setLoading(true);
 
         new Thread(new Runnable() {
             @Override
@@ -168,6 +174,7 @@ public class TiendaActivity extends AppCompatActivity {
 
     // realiza una compra
     private void comprar(String producto) {
+        setLoading(true);
 
         new Thread(new Runnable() {
             @Override
@@ -242,29 +249,38 @@ public class TiendaActivity extends AppCompatActivity {
         return respuesta.toString();
     }
 
-    // actualiza el texto del catálogo
+    // actualiza el texto del catálogo y desbloquea la UI
     private void mostrarCatalogo(String texto) {
 
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                setLoading(false);
                 textViewCatalogo.setText(texto);
             }
         });
     }
 
-    // muestra los resultados desde el hilo principal
+    // muestra los resultados desde el hilo principal y desbloquea la UI
     private void mostrarMensaje(String mensaje) {
 
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-
+                setLoading(false);
                 textViewResultado.setText(mensaje);
 
                 Toast.makeText(TiendaActivity.this,
                         mensaje, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void setLoading(boolean cargando) {
+        loadingOverlay.setVisibility(cargando ? View.VISIBLE : View.GONE);
+        buttonCatalogo.setEnabled(!cargando);
+        buttonComprar.setEnabled(!cargando);
+        buttonVolver.setEnabled(!cargando);
+        editTextProducto.setEnabled(!cargando);
     }
 }

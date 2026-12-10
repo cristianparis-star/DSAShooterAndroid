@@ -1,9 +1,9 @@
-
 package edu.upc.dsa.shooterandroid;
 
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -18,6 +18,9 @@ import java.util.Scanner;
 
 public class PerfilActivity extends AppCompatActivity {
 
+    private FrameLayout loadingOverlay;
+    private Button buttonVolverPerfil;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -28,7 +31,8 @@ public class PerfilActivity extends AppCompatActivity {
         TextView textViewExperiencia = findViewById(R.id.textViewExperiencia);
         TextView textViewCreditos = findViewById(R.id.textViewCreditos);
 
-        Button buttonVolverPerfil = findViewById(R.id.buttonVolverPerfil);
+        buttonVolverPerfil = findViewById(R.id.buttonVolverPerfil);
+        loadingOverlay = findViewById(R.id.loadingOverlay);
 
         String jugadorId = getIntent().getStringExtra("jugadorId");
 
@@ -45,16 +49,19 @@ public class PerfilActivity extends AppCompatActivity {
             return;
         }
 
+        // Activamos el loading antes de lanzar la petición GET
+        setLoading(true);
+
         new Thread(new Runnable() {
             @Override
             public void run() {
+                HttpURLConnection conexion = null;
 
                 try {
                     URL url = new URL(
                             "https://dsa6.upc.edu/dsaApp/jugadores/" + jugadorId);
 
-                    HttpURLConnection conexion =
-                            (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
+                    conexion = (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
 
                     conexion.setConnectTimeout(5000);
                     conexion.setReadTimeout(5000);
@@ -82,6 +89,7 @@ public class PerfilActivity extends AppCompatActivity {
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
+                                setLoading(false);
                                 textViewNombre.setText("Usuario: " + nombre);
                                 textViewNivel.setText("Nivel: " + nivel);
                                 textViewExperiencia.setText("Experiencia: " + experiencia);
@@ -93,6 +101,7 @@ public class PerfilActivity extends AppCompatActivity {
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
+                                setLoading(false);
                                 Toast.makeText(PerfilActivity.this,
                                         "Error: " + codigo,
                                         Toast.LENGTH_SHORT).show();
@@ -100,21 +109,29 @@ public class PerfilActivity extends AppCompatActivity {
                         });
                     }
 
-                    conexion.disconnect();
-
                 } catch (Exception e) {
                     e.printStackTrace();
 
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            setLoading(false);
                             Toast.makeText(PerfilActivity.this,
                                     "Error: " + e.getMessage(),
                                     Toast.LENGTH_LONG).show();
                         }
                     });
+                } finally {
+                    if (conexion != null) {
+                        conexion.disconnect();
+                    }
                 }
             }
         }).start();
+    }
+
+    private void setLoading(boolean cargando) {
+        loadingOverlay.setVisibility(cargando ? View.VISIBLE : View.GONE);
+        buttonVolverPerfil.setEnabled(!cargando);
     }
 }
