@@ -47,6 +47,16 @@ public class MenuActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        Button buttonClasificacion = findViewById(R.id.buttonClasificacion);
+
+        buttonClasificacion.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(
+                        MenuActivity.this, ClasificacionActivity.class);
+                startActivity(intent);
+            }
+        });
         Button buttonJugar = findViewById(R.id.buttonJugar);
 
         buttonJugar.setOnClickListener(new View.OnClickListener() {
