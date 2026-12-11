@@ -57,6 +57,13 @@ public class MenuActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        // Minimo 2 - EJ2: abrir la pantalla del equipo
+        Button buttonEquipo = findViewById(R.id.buttonEquipo);
+        buttonEquipo.setOnClickListener(v -> {
+            Intent intent = new Intent(MenuActivity.this, TeamActivity.class);
+            intent.putExtra("jugadorId", jugadorId);
+            startActivity(intent);
+        });
         Button buttonJugar = findViewById(R.id.buttonJugar);
 
         buttonJugar.setOnClickListener(new View.OnClickListener() {

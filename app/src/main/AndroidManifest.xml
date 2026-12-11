@@ -49,6 +49,9 @@
         <activity
             android:name=".ClasificacionActivity"
             android:exported="false" />
+        <activity
+            android:name=".TeamActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
