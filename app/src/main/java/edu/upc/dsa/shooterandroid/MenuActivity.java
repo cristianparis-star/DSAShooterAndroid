@@ -34,6 +34,21 @@ public class MenuActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        Button buttonInventario = findViewById(R.id.buttonInventario);
+
+        buttonInventario.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                Intent intent = new Intent(
+                        MenuActivity.this, InventarioActivity.class);
+
+                intent.putExtra("jugadorId", jugadorId);
+                startActivity(intent);
+            }
+        });
+
         Button buttonPerfil = findViewById(R.id.buttonPerfil);
 
         buttonPerfil.setOnClickListener(new View.OnClickListener() {
@@ -73,7 +88,12 @@ public class MenuActivity extends AppCompatActivity {
         buttonCerrarSesion.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                finish();
+                getSharedPreferences(SplashActivity.PREFS, MODE_PRIVATE).edit()
+                        .remove(SplashActivity.CLAVE_JUGADOR_ID)
+                        .apply();
+                Intent intent = new Intent(
+                        MenuActivity.this, MainActivity.class);
+                startActivity(intent);
             }
         });
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

@@ -46,7 +46,7 @@ public class SplashActivity extends AppCompatActivity {
         String jugadorId = jugadorGuardado();
         Intent intent;
         if (jugadorId != null) {
-            intent = new Intent(this, TiendaActivity.class);
+            intent = new Intent(this, MenuActivity.class);
             intent.putExtra("jugadorId", jugadorId);
         } else {
             intent = new Intent(this, MainActivity.class);

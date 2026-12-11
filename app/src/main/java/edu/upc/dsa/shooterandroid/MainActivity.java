@@ -192,6 +192,10 @@ public class MainActivity extends AppCompatActivity {
                                 lector.close();
 
                                 id = new JSONObject(respuesta).getString("id");
+                                // Guardamos el jugador para que el splash entre directo la próxima vez.
+                                getSharedPreferences(SplashActivity.PREFS, MODE_PRIVATE).edit()
+                                        .putString(SplashActivity.CLAVE_JUGADOR_ID, id)
+                                        .apply();
                             }
 
                             final String jugadorId = id;
