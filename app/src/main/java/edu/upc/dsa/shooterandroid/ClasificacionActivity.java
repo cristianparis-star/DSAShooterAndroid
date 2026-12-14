@@ -1,7 +1,11 @@
 package edu.upc.dsa.shooterandroid;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -21,14 +25,25 @@ import java.util.Scanner;
 
 public class ClasificacionActivity extends AppCompatActivity {
     private static final String URL_JUGADORES = "https://dsa6.upc.edu/dsaApp/jugadores";
+    Button buttonVolverClasificacion;
+    private FrameLayout loadingOverlay;
+    ListView lista;
+    TextView textEstado;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_clasificacion);
 
+        buttonVolverClasificacion = findViewById(R.id.buttonVolverClasificacion);
+        loadingOverlay = findViewById(R.id.loadingOverlay);
         ListView lista = findViewById(R.id.listaClasificacion);
         TextView textEstado = findViewById(R.id.textEstado);
+
+        buttonVolverClasificacion.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {finish();}
+        });
 
         new Thread(new Runnable() {
             @Override
@@ -99,5 +114,12 @@ public class ClasificacionActivity extends AppCompatActivity {
                 textEstado.setText(mensaje);
             }
         });
+    }
+
+    private void setLoading(boolean cargando) {
+        loadingOverlay.setVisibility(cargando ? View.VISIBLE : View.GONE);
+        buttonVolverClasificacion.setEnabled(!cargando);
+        lista.setEnabled(!cargando);
+        textEstado.setEnabled(!cargando);
     }
 }
