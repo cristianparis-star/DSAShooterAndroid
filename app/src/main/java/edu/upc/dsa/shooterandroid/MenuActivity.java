@@ -72,6 +72,16 @@ public class MenuActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        // Boton "Mi equipo": abre la pantalla con los miembros del equipo
+        Button buttonEquipo = findViewById(R.id.buttonEquipo);
+        buttonEquipo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MenuActivity.this, TeamActivity.class);
+                intent.putExtra("jugadorId", jugadorId);
+                startActivity(intent);
+            }
+        });
         Button buttonJugar = findViewById(R.id.buttonJugar);
 
         buttonJugar.setOnClickListener(new View.OnClickListener() {
