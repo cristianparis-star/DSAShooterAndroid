@@ -31,7 +31,7 @@ public class QuestionActivity extends AppCompatActivity {
         Button buttonEnviarConsulta = findViewById(R.id.buttonEnviarConsulta);
 
         Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl("https://dsa6.upc.edu/dsaApp/")
+                .baseUrl("http://10.0.2.2:8080/dsaApp/")
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
         QuestionService service = retrofit.create(QuestionService.class);
