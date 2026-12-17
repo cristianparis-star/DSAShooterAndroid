@@ -13,7 +13,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-// Pantalla con todos los videos de soporte (GET /media)
+// Pantalla amb tots els vídeos de suport (GET /media)
 public class MediaActivity extends AppCompatActivity {
 
     @Override

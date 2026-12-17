@@ -36,8 +36,8 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
-    //Mínim 2: Retrofit i Gson per cridar l'API REST,
-    // RecyclerView per mostrar la llista de videos
+    // Mínim 2: Retrofit i Gson per cridar l'API REST,
+    // RecyclerView per mostrar la llista de vídeos
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     implementation(libs.recyclerview)

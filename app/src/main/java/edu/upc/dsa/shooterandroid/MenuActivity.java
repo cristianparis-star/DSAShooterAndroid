@@ -72,7 +72,7 @@ public class MenuActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
-        // Boton "Videos de soporte": abre la pantalla con la lista de videos
+        // Botó "Videos de soporte": obre la pantalla amb la llista de vídeos
         Button buttonVideos = findViewById(R.id.buttonVideos);
         buttonVideos.setOnClickListener(new View.OnClickListener() {
             @Override

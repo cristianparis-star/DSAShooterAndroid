@@ -35,7 +35,7 @@ public class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.ViewHolder> 
         } else {
             holder.textDescription.setText("");
         }
-        // Al pulsar la fila se abre el video en el navegador o en YouTube
+        // En prémer la fila, el vídeo s'obre al navegador o a YouTube
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
