@@ -36,6 +36,10 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    // Retrofit y Gson para llamar a la API REST, RecyclerView para la lista de videos
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    implementation(libs.recyclerview)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
