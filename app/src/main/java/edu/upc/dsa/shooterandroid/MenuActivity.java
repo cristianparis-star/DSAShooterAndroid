@@ -72,6 +72,15 @@ public class MenuActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+        // Boton "Videos de soporte": abre la pantalla con la lista de videos
+        Button buttonVideos = findViewById(R.id.buttonVideos);
+        buttonVideos.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MenuActivity.this, MediaActivity.class);
+                startActivity(intent);
+            }
+        });
         Button buttonJugar = findViewById(R.id.buttonJugar);
 
         buttonJugar.setOnClickListener(new View.OnClickListener() {
